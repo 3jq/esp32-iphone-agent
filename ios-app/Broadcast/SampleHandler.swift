@@ -25,7 +25,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
             visitor.onPairing = { [weak self] p in
                 guard let self, !self.over else { return }
                 guard let p else {
-                    if self.streamer == nil { self.fail("This copy of Phone Panel is signed in two different ways. Install it again.") }
+                    if self.streamer == nil { self.fail("Phone Panel and its broadcast do not recognize each other (\(Handover.keys.count)). Install it again.") }
                     return
                 }
                 guard p != self.pairing else { return }

@@ -14,9 +14,12 @@ for bad in ["", "https://pair?v=1", "phonepanel://pair?v=2&id=246f28aa6ad5&k=\(k
     "phonepanel://pair?v=1&id=246f28aa6ad5&k=\(key)&h=a&p=0", "phonepanel://pair?v=1&id=zz6f28aa6ad5&k=\(key)&h=a&p=1"] {
     precondition(Pairing(bad) == nil, bad)
 }
-let signed: [String: Any] = ["Name": "x", "TeamIdentifier": ["TEAM"]]
-let profile = Data([0x30, 0x82, 0xff, 0]) + (try! PropertyListSerialization.data(fromPropertyList: signed, format: .xml, options: 0)) + Data([0, 1, 2])
-precondition(Handover.team(inProfile: profile) == "TEAM" && Handover.team(inProfile: Data([1, 2])) == nil)
+let app = FileManager.default.temporaryDirectory.appendingPathComponent("handover-\(getpid())/X.app")
+try! FileManager.default.createDirectory(at: app.appendingPathComponent("_CodeSignature"), withIntermediateDirectories: true)
+precondition(Handover.seal(ofApp: app) == nil)
+try! Data("signed".utf8).write(to: app.appendingPathComponent("_CodeSignature/CodeResources"))
+precondition(Handover.seal(ofApp: app)?.count == 64 && Handover.seal(ofApp: app.appendingPathComponent("PlugIns/B.appex")) == Handover.seal(ofApp: app))
+try! FileManager.default.removeItem(at: app.deletingLastPathComponent())
 
 // The app and its extension, both here.
 func wait(_ what: String, _ done: () -> Bool) {
@@ -28,8 +31,9 @@ func wait(_ what: String, _ done: () -> Bool) {
 }
 do {
     let other = Pairing("phonepanel://pair?v=1&id=246f28aa6ad5&k=\(key)&h=b&p=1")
-    let desk = Desk(key: Handover.key(team: "TEAM")), ext = Visitor(queue: .main, key: Handover.key(team: "TEAM"))
-    let stranger = Visitor(queue: .main, key: Handover.key(team: "OTHER"))
+    let desk = Desk(keys: [Handover.key("one"), Handover.key("both")])
+    let ext = Visitor(queue: .main, keys: [Handover.key("both"), Handover.key("another")])
+    let stranger = Visitor(queue: .main, keys: [Handover.key("another")])
     var got: [Pairing?] = [], strange: [Pairing?] = []
     ext.onPairing = { got.append($0) }
     stranger.onPairing = { strange.append($0) }
@@ -46,10 +50,10 @@ do {
     desk.pairing = other
     wait("a new pairing") { got == [good, other] }
     stranger.start()
-    wait("another team's copy") { strange == [nil] }
+    wait("another copy") { strange == [nil] }
     stranger.tell(.init(connected: false, text: "forged"))
     RunLoop.main.run(until: Date() + 0.3)
-    precondition(desk.report?.text == "up", "believed another team's copy")
+    precondition(desk.report?.text == "up", "believed another copy")
     stranger.stop()
     desk.close()
     precondition(desk.report == nil)
