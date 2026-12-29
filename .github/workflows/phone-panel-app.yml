@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     if: github.repository != 'onehumanbeing/esp32-iphone-agent'
-    runs-on: macos-26
+    runs-on: macos-26-intel  # the Apple silicon ones can be out of capacity for long
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
