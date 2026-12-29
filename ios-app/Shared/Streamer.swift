@@ -42,7 +42,7 @@ final class Streamer {
     init(pairing: Pairing, model: String, system: String, quality: Quality = Quality()) {
         self.quality = quality
         bitrate = quality.bitrate
-        let status = try! JSONSerialization.data(withJSONObject: ["model": model, "system": system])
+        let status = try! JSONSerialization.data(withJSONObject: ["model": model, "system": system, "front": true])  // the app of this version tells when it is in front
         link = PanelLink(pairing: pairing, status: status, queue: queue)
         link.onState = { [weak self] s in
             self?.up = s == .up

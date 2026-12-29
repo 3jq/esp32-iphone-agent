@@ -15,6 +15,7 @@ final class PanelLink {
     private let pairing: Pairing
     private let status: Data
     private let queue: DispatchQueue
+    private let front: Bool
     private var connection: NWConnection?
     private var attempt = 0
     private var sendKey: SymmetricKey?
@@ -33,8 +34,12 @@ final class PanelLink {
     var onKeyframe: (() -> Void)?
     /// The panel has the unit of this time.
     var onArrived: ((UInt32) -> Void)?
+    /// The panel is about to press Start, or has done so (Front).
+    var onWide: ((Bool) -> Void)?
 
-    init(pairing: Pairing, status: Data, queue: DispatchQueue) {
+    /// front: the app itself while it is on the screen, not its broadcast.
+    init(pairing: Pairing, status: Data, queue: DispatchQueue, front: Bool = false) {
+        self.front = front
         self.pairing = pairing
         self.status = status
         self.queue = queue
@@ -105,7 +110,7 @@ final class PanelLink {
 
     private func hello(_ c: NWConnection) {
         let nonce = Data((0..<16).map { _ in UInt8.random(in: 0...255) })  // SystemRandomNumberGenerator: a CSPRNG
-        write(c, Data([0x31, 1]) + pairing.board + nonce)
+        write(c, Data([0x31, front ? 2 : 1]) + pairing.board + nonce)
         read(c) { [weak self] f in
             guard let self else { return }
             guard f.first == 0xB1, f.count == 33 else {
@@ -190,6 +195,7 @@ final class PanelLink {
             switch Character(UnicodeScalar(kind)) {
             case "k": self.onKeyframe?()
             case "a": if plain.count == 5 { self.onArrived?(plain.le32(1)) }
+            case "g": self.onWide?(plain.count == 2 && plain.last == 1)
             case "e": return self.lost(c, String(decoding: plain.dropFirst(), as: UTF8.self))
             default: break  // a ping
             }

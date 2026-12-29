@@ -50,10 +50,11 @@ You need a Mac with Xcode 16 or later that supports the iPhone's iOS.
    board can stay off.
 
 iOS shows a red mark while the screen is broadcast. Once it has been started from the app, the broadcast also starts
-from Control Center: hold Screen Recording and choose Phone Panel. Only a tap on the phone can start it, not the app or the panel by themselves.
+from Control Center: hold Screen Recording and choose Phone Panel. Only a tap on the phone can start it, not the app by
+itself. When the broadcast stops, the panel has its board open the app and tap: the app's whole screen turns into the Start
+button for that. Auto recovery in the panel switches this off.
 
-Turn off Auto-Lock (Settings, Display & Brightness) on a phone that is only used through the panel: locking it can end
-the broadcast.
+Locking the phone ends the broadcast.
 
 The phone keeps trying while the panel is not running or the computer sleeps, and connects again by itself.
 
@@ -62,6 +63,7 @@ The phone keeps trying while the panel is not running or the computer sleeps, an
 | Part | |
 | --- | --- |
 | `App/` | The one screen: scan the code, start, say what is wrong |
+| `App/Front.swift` | Tells the panel while the app is in front, so that the board can start a broadcast without seeing the screen |
 | `Broadcast/` | The broadcast extension that iOS runs (ReplayKit), in a process with little memory |
 | `Shared/Handover.swift` | How the app gives the extension the pairing: inside the phone, without an App Group, which installers can drop |
 | `Shared/Streamer.swift` | Pictures in, connection out. A slow network costs pictures, never delay |

@@ -4,6 +4,8 @@ import SwiftUI
 /// iOS's own broadcast button, which an app cannot press by itself, under our label.
 struct BroadcastButton: View {
     let title: String
+    /// Where a finger went down on it, in the window.
+    var touched: (CGPoint) -> Void = { _ in }
 
     /// Read from the installed extension: installers other than Xcode rename it, and some can leave it out.
     static let extensionID: String? = Bundle.main.builtInPlugInsURL
@@ -15,18 +17,20 @@ struct BroadcastButton: View {
         ZStack {
             RoundedRectangle(cornerRadius: 14).fill(title == "Stop" ? Color.red : Color.accentColor)
             Text(title).font(.headline).foregroundStyle(.white)
-            Picker()
+            Picker(touched: touched)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(title)
     }
 
     private struct Picker: UIViewRepresentable {
+        let touched: (CGPoint) -> Void
         func makeUIView(context: Context) -> Holder { Holder() }
-        func updateUIView(_ view: Holder, context: Context) {}
+        func updateUIView(_ view: Holder, context: Context) { view.touched = touched }
     }
 
     final class Holder: UIView {
+        var touched: (CGPoint) -> Void = { _ in }
         private let picker = RPSystemBroadcastPickerView(frame: .zero)
 
         override init(frame: CGRect) {
@@ -45,7 +49,12 @@ struct BroadcastButton: View {
                 b.frame = picker.bounds
                 b.setImage(nil, for: .normal)
                 b.setImage(nil, for: .selected)
+                b.addTarget(self, action: #selector(down(_:event:)), for: .touchDown)  // adding it again changes nothing
             }
+        }
+
+        @objc private func down(_ b: UIButton, event: UIEvent?) {
+            if let t = event?.touches(for: b)?.first { touched(t.location(in: nil)) }
         }
     }
 }

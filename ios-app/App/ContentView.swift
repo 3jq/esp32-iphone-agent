@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var scanning = false
     @State private var scanned: Pairing?
     @StateObject private var reach = Reach()
+    @StateObject private var front = Front()
     @Environment(\.scenePhase) private var phase
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -27,18 +28,31 @@ struct ContentView: View {
             } else if desk.pairing == nil {
                 Button("Scan the code") { scanning = true }.buttonStyle(Wide())
             } else {
-                BroadcastButton(title: desk.report == nil ? "Start" : "Stop").frame(height: 54)
+                BroadcastButton(title: desk.report == nil ? "Start" : "Stop", touched: front.touched).frame(height: 54)
                 Button("Scan another code") { scanning = true }
             }
         }
         .padding(24)
-        .onReceive(tick) { _ in if phase != .background { desk.open() } }
+        .overlay {
+            if front.wide {
+                BroadcastButton(title: "The panel is starting the screen", touched: front.touched).ignoresSafeArea()
+            }
+        }
+        .onReceive(tick) { _ in
+            guard phase != .background else { return }
+            desk.open()
+            if let p = desk.pairing, BroadcastButton.extensionID != nil { front.open(p) }
+            front.beat(live: desk.report != nil)
+        }
         .onAppear {
             desk.open()
             if let p = desk.pairing { reach.check(p) }
         }
         .onChange(of: phase) { p in
-            if p == .background { left = true }
+            if p == .background {
+                left = true
+                front.close()
+            }
             guard p == .active, left else { return }
             left = false
             desk.close()  // iOS may have taken the port meanwhile without saying so
