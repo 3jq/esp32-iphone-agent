@@ -1,0 +1,406 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		961BC07BCA2E76A6F47ECFBB /* Broadcast.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0224C67A3B3B666AB46B8B94 /* Broadcast.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D799BAE6088A90139B415FCC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 984247CC416F35F537F5A468;
+			remoteInfo = Broadcast;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CFFF27C96089B93150F3553B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				961BC07BCA2E76A6F47ECFBB /* Broadcast.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		293D805CF9DB77558CD6B7BE /* PhonePanel.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.application";
+			includeInIndex = 0;
+			path = PhonePanel.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		0224C67A3B3B666AB46B8B94 /* Broadcast.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = Broadcast.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		88CEAA489E5229503EE15E09 /* PhonePanel.xcconfig */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			path = PhonePanel.xcconfig;
+			sourceTree = "<group>";
+		};
+		D86D7BF3E7E8B9E8D3E254AE /* App-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "App-Info.plist";
+			sourceTree = "<group>";
+		};
+		F0C7CA0A3FC565DB27749402 /* Broadcast-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "Broadcast-Info.plist";
+			sourceTree = "<group>";
+		};
+		4C2D956576290A503616EAC1 /* PhonePanel.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = "PhonePanel.entitlements";
+			sourceTree = "<group>";
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		8D70BC4A95C32C2A2FCE29D8 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		B26CD49201E6E60D91C1E791 /* Broadcast */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Broadcast;
+			sourceTree = "<group>";
+		};
+		0672340CE1146A874772C0A3 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3A793524FB847C478F490068 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2BA1449A7CDC8EFEE49FCA25 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		DC76E9F0C0006E8F919E0C51 /* root */ = {
+			isa = PBXGroup;
+			children = (
+				8D70BC4A95C32C2A2FCE29D8 /* App */,
+				B26CD49201E6E60D91C1E791 /* Broadcast */,
+				0672340CE1146A874772C0A3 /* Shared */,
+				DFBA7AADE0868074C2861C98 /* Config */,
+				FBDC4F23F93125BBEEAE800C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DFBA7AADE0868074C2861C98 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				88CEAA489E5229503EE15E09 /* PhonePanel.xcconfig */,
+				D86D7BF3E7E8B9E8D3E254AE /* App-Info.plist */,
+				F0C7CA0A3FC565DB27749402 /* Broadcast-Info.plist */,
+				4C2D956576290A503616EAC1 /* PhonePanel.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		FBDC4F23F93125BBEEAE800C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				293D805CF9DB77558CD6B7BE /* PhonePanel.app */,
+				0224C67A3B3B666AB46B8B94 /* Broadcast.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E108F01C6C9F5DEED5D7AE91 /* PhonePanel */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EAA2E9EC5E10884B40AE3503 /* Build configuration list for PBXNativeTarget "PhonePanel" */;
+			buildPhases = (
+				E8FC0A299466037A49916B92 /* Sources */,
+				3A793524FB847C478F490068 /* Frameworks */,
+				62897212AD5F729A5881D27D /* Resources */,
+				CFFF27C96089B93150F3553B /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E9FAD0C6CD43534327C0AF90 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8D70BC4A95C32C2A2FCE29D8 /* App */,
+				0672340CE1146A874772C0A3 /* Shared */,
+			);
+			name = PhonePanel;
+			productName = PhonePanel;
+			productReference = 293D805CF9DB77558CD6B7BE /* PhonePanel.app */;
+			productType = "com.apple.product-type.application";
+		};
+		984247CC416F35F537F5A468 /* Broadcast */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E463D8D81B4C6969C2C6DFF3 /* Build configuration list for PBXNativeTarget "Broadcast" */;
+			buildPhases = (
+				1BAB1EFB10A2C6DAE9E9188F /* Sources */,
+				2BA1449A7CDC8EFEE49FCA25 /* Frameworks */,
+				442C8AABD08E46A6756BE6B1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B26CD49201E6E60D91C1E791 /* Broadcast */,
+				0672340CE1146A874772C0A3 /* Shared */,
+			);
+			name = Broadcast;
+			productName = Broadcast;
+			productReference = 0224C67A3B3B666AB46B8B94 /* Broadcast.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1620;
+				LastUpgradeCheck = 1620;
+			};
+			buildConfigurationList = 0D00591048F4E94E99EA44E5 /* Build configuration list for PBXProject "PhonePanel" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = DC76E9F0C0006E8F919E0C51;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FBDC4F23F93125BBEEAE800C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E108F01C6C9F5DEED5D7AE91 /* PhonePanel */,
+				984247CC416F35F537F5A468 /* Broadcast */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		62897212AD5F729A5881D27D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		442C8AABD08E46A6756BE6B1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E8FC0A299466037A49916B92 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1BAB1EFB10A2C6DAE9E9188F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E9FAD0C6CD43534327C0AF90 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 984247CC416F35F537F5A468 /* Broadcast */;
+			targetProxy = D799BAE6088A90139B415FCC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0DADC0EAF54A91AE83A1EBB8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 88CEAA489E5229503EE15E09 /* PhonePanel.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 0.1;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		49B2E4F75877A4464B494705 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 88CEAA489E5229503EE15E09 /* PhonePanel.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 0.1;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C49D87A346EF04D9709AD6D5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/PhonePanel.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		FE9FB8EB692DF5432BBCD9E7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/PhonePanel.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		9EA69E719F6D4E1D88E7C2B0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/PhonePanel.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/Broadcast-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).broadcast";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		DA1E9B3ABB569A00DB6EE6A3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/PhonePanel.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/Broadcast-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).broadcast";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0D00591048F4E94E99EA44E5 /* Build configuration list for PBXProject "PhonePanel" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0DADC0EAF54A91AE83A1EBB8 /* Debug */,
+				49B2E4F75877A4464B494705 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EAA2E9EC5E10884B40AE3503 /* Build configuration list for PBXNativeTarget "PhonePanel" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C49D87A346EF04D9709AD6D5 /* Debug */,
+				FE9FB8EB692DF5432BBCD9E7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E463D8D81B4C6969C2C6DFF3 /* Build configuration list for PBXNativeTarget "Broadcast" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9EA69E719F6D4E1D88E7C2B0 /* Debug */,
+				DA1E9B3ABB569A00DB6EE6A3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+}

@@ -1,0 +1,6 @@
+// Every Apple account needs its own identifiers, so they are made from the team.
+APP_ID = phonepanel.$(DEVELOPMENT_TEAM)
+APP_GROUP = group.phonepanel.$(DEVELOPMENT_TEAM)
+
+// Your team: DEVELOPMENT_TEAM = ABCDE12345 in Local.xcconfig, which git ignores.
+#include? "Local.xcconfig"
