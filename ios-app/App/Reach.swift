@@ -27,7 +27,7 @@ final class Reach: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in
             guard let self, mine == self.round else { return }
             self.done("The panel does not answer. Have it running on your computer and this phone on the same Wi-Fi, and allow "
-                + "Local Network for Phone Panel in Settings, Privacy & Security.")
+                + "Local Network for Phone Panel in Settings, under Privacy.")
         }
     }
 

@@ -16,7 +16,7 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            Image(systemName: live?.connected == true ? "rectangle.inset.filled.on.rectangle" : "rectangle.on.rectangle")
+            Image(systemName: live?.connected == true ? "checkmark.circle.fill" : "rectangle.on.rectangle")
                 .font(.system(size: 56))
                 .foregroundStyle(live?.connected == true ? Color.green : Color.secondary)
                 .accessibilityHidden(true)

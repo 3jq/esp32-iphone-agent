@@ -4,6 +4,8 @@ Sends the iPhone's screen to the [panel](../cli/panel/README.md) over Wi-Fi, so 
 typing. The phone's own video chip compresses the picture (H.264, up to 1280 pixels tall, up to 60 pictures a second).
 The connection goes straight from the phone to the computer and is encrypted; nothing passes through a server.
 
+It needs iOS 15 or later, so an iPhone 6s, 7 or the first SE is enough.
+
 Based on [ESP32 iPhone Agent](https://github.com/onehumanbeing/esp32-iphone-agent) by Henry Yuan, MIT licensed.
 
 ## Install with a free Apple account
@@ -23,8 +25,8 @@ the app, for free in a public repository.
    made for this to your main one.
 3. Connect the iPhone by cable, choose the .ipa and install it. Leave the options that remove extensions off: the
    extension is what sends the screen.
-4. On the iPhone, trust the account in Settings, General, VPN & Device Management, and turn on Settings, Privacy &
-   Security, Developer Mode. The phone restarts.
+4. On the iPhone, trust the account in Settings, General, VPN & Device Management. From iOS 16 on, also turn on
+   Settings, Privacy & Security, Developer Mode; the phone restarts.
 
 If the app says **Installed incompletely**, the program dropped the app's App Group.
 
@@ -36,7 +38,7 @@ You need a Mac with Xcode 16 or later that supports the iPhone's iOS.
 2. Open `PhonePanel.xcodeproj`. If Xcode asks for a team, choose yours under Signing & Capabilities, for both
    **PhonePanel** and **Broadcast**. To set it once for both, write `DEVELOPMENT_TEAM = <your team id>` to
    `Config/Local.xcconfig`.
-3. Connect the iPhone, turn on its Developer Mode (Settings, Privacy & Security), choose it at the top of the window and
+3. Connect the iPhone, turn on its Developer Mode (iOS 16 and later: Settings, Privacy & Security), choose it at the top of the window and
    press Run.
 4. Trust the account on the iPhone in Settings, General, VPN & Device Management.
 
