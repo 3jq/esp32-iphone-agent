@@ -28,7 +28,7 @@ the app, for free in a public repository.
 4. On the iPhone, trust the account in Settings, General, VPN & Device Management. From iOS 16 on, also turn on
    Settings, Privacy & Security, Developer Mode; the phone restarts.
 
-If the app says **Installed incompletely**, the program dropped the app's App Group.
+If the app says **Installed incompletely**, the program left the extension out.
 
 ### With Xcode
 
@@ -38,8 +38,8 @@ You need a Mac with Xcode 16 or later that supports the iPhone's iOS.
 2. Open `PhonePanel.xcodeproj`. If Xcode asks for a team, choose yours under Signing & Capabilities, for both
    **PhonePanel** and **Broadcast**. To set it once for both, write `DEVELOPMENT_TEAM = <your team id>` to
    `Config/Local.xcconfig`.
-3. Connect the iPhone, turn on its Developer Mode (iOS 16 and later: Settings, Privacy & Security), choose it at the top of the window and
-   press Run.
+3. Connect the iPhone, turn on its Developer Mode (iOS 16 and later: Settings, Privacy & Security), choose it at the
+   top of the window and press Run.
 4. Trust the account on the iPhone in Settings, General, VPN & Device Management.
 
 ## Use
@@ -49,8 +49,8 @@ You need a Mac with Xcode 16 or later that supports the iPhone's iOS.
 3. Tap **Start**, then **Start Broadcast**. The panel switches to the app's picture by itself; Screen Mirroring to the
    board can stay off.
 
-iOS shows a red mark while the screen is broadcast. The broadcast also starts from Control Center: hold Screen
-Recording and choose Phone Panel. Only a tap on the phone can start it, not the app or the panel by themselves.
+iOS shows a red mark while the screen is broadcast. Once it has been started from the app, the broadcast also starts
+from Control Center: hold Screen Recording and choose Phone Panel. Only a tap on the phone can start it, not the app or the panel by themselves.
 
 Turn off Auto-Lock (Settings, Display & Brightness) on a phone that is only used through the panel: locking it can end
 the broadcast.
@@ -63,6 +63,7 @@ The phone keeps trying while the panel is not running or the computer sleeps, an
 | --- | --- |
 | `App/` | The one screen: scan the code, start, say what is wrong |
 | `Broadcast/` | The broadcast extension that iOS runs (ReplayKit), in a process with little memory |
+| `Shared/Handover.swift` | How the app gives the extension the pairing: inside the phone, without an App Group, which installers can drop |
 | `Shared/Streamer.swift` | Pictures in, connection out. A slow network costs pictures, never delay |
 | `Shared/ScreenEncoder.swift` | H.264 from the video chip (VideoToolbox) |
 | `Shared/PanelLink.swift` | The encrypted connection; the protocol is described in `cli/internal/proto/broadcast.go` |

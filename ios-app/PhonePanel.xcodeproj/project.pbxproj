@@ -67,12 +67,6 @@
 			path = "Broadcast-Info.plist";
 			sourceTree = "<group>";
 		};
-		4C2D956576290A503616EAC1 /* PhonePanel.entitlements */ = {
-			isa = PBXFileReference;
-			lastKnownFileType = text.plist.entitlements;
-			path = "PhonePanel.entitlements";
-			sourceTree = "<group>";
-		};
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -128,7 +122,6 @@
 				88CEAA489E5229503EE15E09 /* PhonePanel.xcconfig */,
 				D86D7BF3E7E8B9E8D3E254AE /* App-Info.plist */,
 				F0C7CA0A3FC565DB27749402 /* Broadcast-Info.plist */,
-				4C2D956576290A503616EAC1 /* PhonePanel.entitlements */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -307,7 +300,6 @@
 		C49D87A346EF04D9709AD6D5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Config/PhonePanel.entitlements;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Config/App-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -322,7 +314,6 @@
 		FE9FB8EB692DF5432BBCD9E7 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Config/PhonePanel.entitlements;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Config/App-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -338,7 +329,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = Config/PhonePanel.entitlements;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Config/Broadcast-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -356,7 +346,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = Config/PhonePanel.entitlements;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Config/Broadcast-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (

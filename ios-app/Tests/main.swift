@@ -14,9 +14,56 @@ for bad in ["", "https://pair?v=1", "phonepanel://pair?v=2&id=246f28aa6ad5&k=\(k
     "phonepanel://pair?v=1&id=246f28aa6ad5&k=\(key)&h=a&p=0", "phonepanel://pair?v=1&id=zz6f28aa6ad5&k=\(key)&h=a&p=1"] {
     precondition(Pairing(bad) == nil, bad)
 }
-let entitled: [String: Any] = ["Name": "x", "Entitlements": ["com.apple.security.application-groups": ["group.a.TEAM"]]]
-let profile = Data([0x30, 0x82, 0xff, 0]) + (try! PropertyListSerialization.data(fromPropertyList: entitled, format: .xml, options: 0)) + Data([0, 1, 2])
-precondition(SharedState.groups(inProfile: profile) == ["group.a.TEAM"] && SharedState.groups(inProfile: Data([1, 2])) == [])
+let signed: [String: Any] = ["Name": "x", "TeamIdentifier": ["TEAM"]]
+let profile = Data([0x30, 0x82, 0xff, 0]) + (try! PropertyListSerialization.data(fromPropertyList: signed, format: .xml, options: 0)) + Data([0, 1, 2])
+precondition(Handover.team(inProfile: profile) == "TEAM" && Handover.team(inProfile: Data([1, 2])) == nil)
+
+// The app and its extension, both here.
+func wait(_ what: String, _ done: () -> Bool) {
+    let end = Date() + 8
+    while !done() {
+        precondition(Date() < end, "handover: \(what)")
+        RunLoop.main.run(until: Date() + 0.02)
+    }
+}
+do {
+    let other = Pairing("phonepanel://pair?v=1&id=246f28aa6ad5&k=\(key)&h=b&p=1")
+    let desk = Desk(key: Handover.key(team: "TEAM")), ext = Visitor(queue: .main, key: Handover.key(team: "TEAM"))
+    let stranger = Visitor(queue: .main, key: Handover.key(team: "OTHER"))
+    var got: [Pairing?] = [], strange: [Pairing?] = []
+    ext.onPairing = { got.append($0) }
+    stranger.onPairing = { strange.append($0) }
+    desk.pairing = nil
+    ext.start()  // before the app is open
+    RunLoop.main.run(until: Date() + 0.3)
+    desk.open()
+    RunLoop.main.run(until: Date() + 2.5)
+    precondition(got.isEmpty, "a pairing before there is one")
+    desk.pairing = good
+    wait("the pairing after a scan") { got == [good] }
+    ext.tell(.init(connected: true, text: "up"))
+    wait("the extension's report") { desk.report == .init(connected: true, text: "up") }
+    desk.pairing = other
+    wait("a new pairing") { got == [good, other] }
+    stranger.start()
+    wait("another team's copy") { strange == [nil] }
+    stranger.tell(.init(connected: false, text: "forged"))
+    RunLoop.main.run(until: Date() + 0.3)
+    precondition(desk.report?.text == "up", "believed another team's copy")
+    stranger.stop()
+    desk.close()
+    precondition(desk.report == nil)
+    desk.open()
+    wait("the way back after the app was away") { desk.open(); return got.count == 3 }
+    ext.tell(.init(connected: false, text: "again"))
+    wait("a report after that") { desk.report?.text == "again" }
+    ext.stop()
+    wait("the end of the broadcast") { desk.report == nil }
+    precondition(Handover.pairing == other, "the copy")
+    desk.close()
+    Handover.pairing = nil
+    print("handover: ok")
+}
 
 guard CommandLine.arguments.count > 1, let pairing = Pairing(CommandLine.arguments[1]) else {
     print("usage: sender '<pairing link>' [seconds]")

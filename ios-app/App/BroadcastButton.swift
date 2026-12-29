@@ -5,6 +5,12 @@ import SwiftUI
 struct BroadcastButton: View {
     let title: String
 
+    /// Read from the installed extension: installers other than Xcode rename it, and some can leave it out.
+    static let extensionID: String? = Bundle.main.builtInPlugInsURL
+        .flatMap { try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil) }?
+        .first { $0.pathExtension == "appex" }
+        .flatMap { Bundle(url: $0)?.bundleIdentifier }
+
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 14).fill(title == "Stop" ? Color.red : Color.accentColor)
@@ -23,15 +29,9 @@ struct BroadcastButton: View {
     final class Holder: UIView {
         private let picker = RPSystemBroadcastPickerView(frame: .zero)
 
-        /// Read from the installed extension: installers other than Xcode rename it.
-        private static let extensionID: String? = Bundle.main.builtInPlugInsURL
-            .flatMap { try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil) }?
-            .first { $0.pathExtension == "appex" }
-            .flatMap { Bundle(url: $0)?.bundleIdentifier }
-
         override init(frame: CGRect) {
             super.init(frame: frame)
-            picker.preferredExtension = Self.extensionID
+            picker.preferredExtension = BroadcastButton.extensionID
             picker.showsMicrophoneButton = false
             addSubview(picker)
         }

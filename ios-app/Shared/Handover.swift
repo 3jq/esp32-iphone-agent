@@ -1,0 +1,193 @@
+import CryptoKit
+import Foundation
+import Network
+
+/// How the app and its broadcast extension talk: over a connection that stays inside the phone. An App Group is the
+/// usual way, but programs that install apps with a free Apple account can drop it (Sideloadly 0.80, 2026-12-30).
+///
+/// The app hands out the pairing while it is open, as it is when Start is tapped. The extension keeps a copy, so that
+/// Control Center can start the broadcast later, and says how the broadcast is doing.
+enum Handover {
+    struct Report: Codable, Equatable {
+        var connected: Bool
+        var text: String
+    }
+
+    enum Side: UInt8 { case app = 0x41, ext = 0x45 }
+
+    static let port: NWEndpoint.Port = 7411
+
+    /// This half's own copy of the pairing.
+    static var pairing: Pairing? {
+        get { UserDefaults.standard.data(forKey: "pairing").flatMap { try? JSONDecoder().decode(Pairing.self, from: $0) } }
+        set { UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: "pairing") }
+    }
+
+    /// Any app on the phone can reach the port, so the messages are sealed with something only the two halves know:
+    /// the team that signed both. TestFlight copies hold no profile to read it from; there, use an App Group.
+    static let key = key(
+        team: Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision")
+            .flatMap { try? Data(contentsOf: $0) }.flatMap(team(inProfile:)) ?? "")
+
+    static func key(team: String) -> SymmetricKey {
+        SymmetricKey(data: SHA256.hash(data: Data("phone-panel-handover-v1 \(team)".utf8)))
+    }
+
+    /// A profile is a signed envelope around a property list.
+    static func team(inProfile d: Data) -> String? {
+        guard let from = d.range(of: Data("<?xml".utf8)), let to = d.range(of: Data("</plist>".utf8), in: from.lowerBound..<d.endIndex),
+            let plist = try? PropertyListSerialization.propertyList(from: Data(d[from.lowerBound..<to.upperBound]), format: nil)
+        else { return nil }
+        return ((plist as? [String: Any])?["TeamIdentifier"] as? [String])?.first
+    }
+
+    /// [u32 LE length][nonce, JSON, tag]
+    static func seal<T: Encodable>(_ value: T, from side: Side, _ key: SymmetricKey) -> Data {
+        let sealed = try! AES.GCM.seal(JSONEncoder().encode(value), using: key, authenticating: [side.rawValue]).combined!
+        return Data(le: UInt32(sealed.count)) + sealed
+    }
+
+    /// Reads until the connection ends. `got` nil: not sealed by the other half of this copy.
+    static func read<T: Decodable>(
+        _ c: NWConnection, from side: Side, _ key: SymmetricKey, got: @escaping (T?) -> Void, ended: @escaping () -> Void
+    ) {
+        c.receive(minimumIncompleteLength: 4, maximumLength: 4) { d, _, _, _ in
+            guard let d, d.count == 4 else { return ended() }
+            let n = Int(d.le32(0))
+            guard n > 0, n <= 4096 else { return ended() }
+            c.receive(minimumIncompleteLength: n, maximumLength: n) { d, _, _, _ in
+                guard let d, d.count == n else { return ended() }
+                let plain = try? AES.GCM.open(AES.GCM.SealedBox(combined: d), using: key, authenticating: [side.rawValue])
+                got(plain.flatMap { try? JSONDecoder().decode(T.self, from: $0) })
+                read(c, from: side, key, got: got, ended: ended)
+            }
+        }
+    }
+}
+
+/// The app's end, on the main queue.
+final class Desk: ObservableObject {
+    /// What the extension said last; nil when no broadcast runs.
+    @Published private(set) var report: Handover.Report?
+    @Published var pairing = Handover.pairing {
+        didSet {
+            Handover.pairing = pairing
+            visitors.forEach(give)
+        }
+    }
+    private let key: SymmetricKey
+    private var listener: NWListener?
+    private var visitors: [NWConnection] = []
+
+    init(key: SymmetricKey = Handover.key) { self.key = key }
+
+    /// Does nothing while it is open. iOS can take the port while the app is in the background.
+    func open() {
+        guard listener == nil else { return }
+        let parameters = NWParameters.tcp
+        parameters.allowLocalEndpointReuse = true
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: Handover.port)
+        guard let l = try? NWListener(using: parameters) else { return }
+        l.stateUpdateHandler = { [weak self, weak l] s in
+            switch s {
+            case .failed, .waiting:
+                l?.cancel()
+                if let self, self.listener === l { self.listener = nil }  // the next open() tries again
+            default: break
+            }
+        }
+        l.newConnectionHandler = { [weak self] c in self?.welcome(c) }
+        l.start(queue: .main)
+        listener = l
+    }
+
+    func close() {
+        listener?.cancel()
+        listener = nil
+        visitors.forEach { $0.cancel() }
+        visitors = []
+        report = nil
+    }
+
+    private func welcome(_ c: NWConnection) {
+        visitors.append(c)
+        c.start(queue: .main)
+        give(c)
+        Handover.read(c, from: .ext, key) { [weak self] (r: Handover.Report?) in
+            if let self, let r, self.visitors.contains(where: { $0 === c }) { self.report = r }
+        } ended: { [weak self] in
+            c.cancel()
+            guard let self, self.visitors.contains(where: { $0 === c }) else { return }
+            self.visitors.removeAll { $0 === c }
+            if self.visitors.isEmpty { self.report = nil }
+        }
+    }
+
+    private func give(_ c: NWConnection) {
+        if let pairing { c.send(content: Handover.seal(pairing, from: .app, key), completion: .idempotent) }
+    }
+}
+
+/// The extension's end. It keeps trying: the app may be opened at any time while the broadcast runs.
+final class Visitor {
+    /// The app's pairing, on each connection and when it changes. nil: a copy that another team signed.
+    var onPairing: ((Pairing?) -> Void)?
+    private let key: SymmetricKey
+    private let queue: DispatchQueue
+    private var connection: NWConnection?
+    private var ready = false
+    private var sending = false
+    private var stopped = false
+
+    /// Everything, `onPairing` too, happens on the queue; call from it.
+    init(queue: DispatchQueue, key: SymmetricKey = Handover.key) {
+        self.queue = queue
+        self.key = key
+    }
+
+    func start() {
+        guard !stopped else { return }
+        let parameters = NWParameters.tcp
+        parameters.preferNoProxies = true
+        let c = NWConnection(host: .ipv4(.loopback), port: Handover.port, using: parameters)
+        connection = c
+        c.stateUpdateHandler = { [weak self, weak c] s in
+            guard let self, let c, c === self.connection else { return }
+            switch s {
+            case .ready: self.ready = true
+            case .waiting, .failed: self.again(c)  // the app is not open
+            default: break
+            }
+        }
+        c.start(queue: queue)
+        Handover.read(c, from: .app, key) { [weak self] (p: Pairing?) in
+            if let self, !self.stopped { self.onPairing?(p) }
+        } ended: { [weak self, weak c] in
+            if let self, let c { self.again(c) }
+        }
+    }
+
+    func stop() {
+        stopped = true
+        connection?.cancel()
+        connection = nil
+    }
+
+    /// Dropped while the app does not read: it is behind other apps, and the next one says it all again.
+    func tell(_ r: Handover.Report) {
+        guard ready, !sending, let c = connection else { return }
+        sending = true
+        c.send(content: Handover.seal(r, from: .ext, key), completion: .contentProcessed { [weak self, weak c] _ in
+            if let self, c === self.connection { self.sending = false }
+        })
+    }
+
+    private func again(_ c: NWConnection) {
+        guard c === connection else { return }
+        c.cancel()
+        connection = nil
+        ready = false
+        sending = false
+        queue.asyncAfter(deadline: .now() + 2) { [weak self] in self?.start() }
+    }
+}

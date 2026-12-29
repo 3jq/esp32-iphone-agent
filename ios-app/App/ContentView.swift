@@ -1,24 +1,20 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var pairing = SharedState.pairing
-    @State private var report = SharedState.report
+    @StateObject private var desk = Desk()
+    @State private var left = false
     @State private var scanning = false
     @State private var scanned: Pairing?
     @StateObject private var reach = Reach()
+    @Environment(\.scenePhase) private var phase
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-
-    /// The extension reports every 2 s; an older report is from a broadcast that has ended.
-    private var live: SharedState.Report? {
-        report.flatMap { Date().timeIntervalSince($0.at) < 6 ? $0 : nil }
-    }
 
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            Image(systemName: live?.connected == true ? "checkmark.circle.fill" : "rectangle.on.rectangle")
+            Image(systemName: desk.report?.connected == true ? "checkmark.circle.fill" : "rectangle.on.rectangle")
                 .font(.system(size: 56))
-                .foregroundStyle(live?.connected == true ? Color.green : Color.secondary)
+                .foregroundStyle(desk.report?.connected == true ? Color.green : Color.secondary)
                 .accessibilityHidden(true)
             VStack(spacing: 8) {
                 Text(title).font(.title2.bold())
@@ -26,18 +22,28 @@ struct ContentView: View {
             }
             .multilineTextAlignment(.center)
             Spacer()
-            if !SharedState.works {
+            if BroadcastButton.extensionID == nil {
                 EmptyView()
-            } else if pairing == nil {
+            } else if desk.pairing == nil {
                 Button("Scan the code") { scanning = true }.buttonStyle(Wide())
             } else {
-                BroadcastButton(title: live == nil ? "Start" : "Stop").frame(height: 54)
+                BroadcastButton(title: desk.report == nil ? "Start" : "Stop").frame(height: 54)
                 Button("Scan another code") { scanning = true }
             }
         }
         .padding(24)
-        .onReceive(tick) { _ in report = SharedState.report }
-        .onAppear { if let pairing { reach.check(pairing) } }
+        .onReceive(tick) { _ in if phase != .background { desk.open() } }
+        .onAppear {
+            desk.open()
+            if let p = desk.pairing { reach.check(p) }
+        }
+        .onChange(of: phase) { p in
+            if p == .background { left = true }
+            guard p == .active, left else { return }
+            left = false
+            desk.close()  // iOS may have taken the port meanwhile without saying so
+            desk.open()
+        }
         .sheet(isPresented: $scanning) {
             Scanner { text in
                 guard let p = Pairing(text) else { return false }
@@ -48,27 +54,25 @@ struct ContentView: View {
         }
         .onChange(of: scanned) { p in
             guard let p else { return }
-            SharedState.pairing = p
-            pairing = SharedState.pairing
+            desk.pairing = p
             scanned = nil
             reach.check(p)
         }
     }
 
     private var title: String {
-        if !SharedState.works { return "Installed incompletely" }
-        guard let pairing else { return "Connect to your panel" }
-        if let live { return live.connected ? "Live" : "Not connected yet" }
+        if BroadcastButton.extensionID == nil { return "Installed incompletely" }
+        guard let pairing = desk.pairing else { return "Connect to your panel" }
+        if let live = desk.report { return live.connected ? "Live" : "Not connected yet" }
         return pairing.name
     }
 
     private var detail: String {
-        if !SharedState.works {
-            return "This copy was signed without its App Group, so the screen broadcast cannot work. Install it again, keeping its extension and App Group."
+        if BroadcastButton.extensionID == nil {
+            return "This copy was installed without its extension, which sends the screen. Install it again, and leave options that remove extensions off."
         }
-        if pairing == nil { return "In Phone Panel on your computer, choose the phone, click iPhone app, and scan the code it shows." }
-        if let live { return live.text }
-        return reach.text
+        if desk.pairing == nil { return "In Phone Panel on your computer, choose the phone, click iPhone app, and scan the code it shows." }
+        return desk.report?.text ?? reach.text
     }
 }
 
