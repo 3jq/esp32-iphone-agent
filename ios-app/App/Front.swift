@@ -66,7 +66,8 @@ final class Front: ObservableObject {
 
     private func tell(touch: [Double]? = nil) {
         guard let link, link.state == .up else { return }
-        var m: [String: Any] = ["live": live, "wide": wide]
+        // captured: true as soon as the broadcast runs, before its other half has said anything
+        var m: [String: Any] = ["live": live, "wide": wide, "captured": UIScreen.main.isCaptured]
         if let touch { m["touch"] = touch }
         link.send("f", try! JSONSerialization.data(withJSONObject: m))
     }
