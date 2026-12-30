@@ -12,6 +12,7 @@ enum Handover {
     struct Report: Codable, Equatable {
         var connected: Bool
         var text: String
+        var saving: String?  // the photo or video that is coming in
     }
 
     enum Side: UInt8 { case app = 0x41, ext = 0x45 }

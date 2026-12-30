@@ -26,6 +26,8 @@
 	<string>To scan the code your panel shows.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>To send this phone's screen to the panel on your computer.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>To save the photos and videos that you send from the panel.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

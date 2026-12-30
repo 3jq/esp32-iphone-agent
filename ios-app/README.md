@@ -1,7 +1,7 @@
 # Phone Panel for iPhone
 
 Sends the iPhone's screen to the [panel](../cli/panel/README.md) over Wi-Fi, so that the board only carries taps and
-typing. The phone's own video chip compresses the picture (H.264, up to 1280 pixels tall, up to 60 pictures a second).
+typing. It also saves photos and videos that you send from the panel into Photos. The phone's own video chip compresses the picture (H.264, up to 1280 pixels tall, up to 60 pictures a second).
 The connection goes straight from the phone to the computer and is encrypted; nothing passes through a server.
 
 It needs iOS 15 or later, so an iPhone 6s, 7 or the first SE is enough.
@@ -56,6 +56,19 @@ button for that. Auto recovery in the panel switches this off.
 
 Locking the phone ends the broadcast.
 
+### Photos and videos
+
+Tap **Allow saving to Photos** at the top of the app once and allow it. The app may then add to Photos but never look at
+what is there. Until then the panel keeps the files. Answer iOS's question when it comes: it lies where the panel presses
+Start Broadcast, so the panel cannot start the screen until it is gone.
+
+After that, files arrive in whatever app you are while the screen is broadcast, and without a broadcast while Phone Panel
+is open. If iOS does not let the broadcast save them, open Phone Panel: then the app does it. The app says **Saving** and the file's name while one comes in. It takes JPEG, PNG, HEIC, MP4 and MOV and leaves
+200 MB free on the iPhone. After a lost connection a file goes on where it was.
+
+If you said no, iOS does not ask again: tap **Open Settings** in the app and allow Photos there. iOS closes the app when
+you change it, and the broadcast can end with it.
+
 The phone keeps trying while the panel is not running or the computer sleeps, and connects again by itself.
 
 ## How it works
@@ -63,20 +76,26 @@ The phone keeps trying while the panel is not running or the computer sleeps, an
 | Part | |
 | --- | --- |
 | `App/` | The one screen: scan the code, start, say what is wrong |
-| `App/Front.swift` | Tells the panel while the app is in front, so that the board can start a broadcast without seeing the screen |
+| `App/Front.swift` | Tells the panel while the app is in front, so that the board can start a broadcast without seeing the screen; asks for Photos |
 | `Broadcast/` | The broadcast extension that iOS runs (ReplayKit), in a process with little memory |
 | `Shared/Handover.swift` | How the app gives the extension the pairing: inside the phone, without an App Group, which installers can drop |
 | `Shared/Streamer.swift` | Pictures in, connection out. A slow network costs pictures, never delay |
 | `Shared/ScreenEncoder.swift` | H.264 from the video chip (VideoToolbox) |
 | `Shared/PanelLink.swift` | The encrypted connection; the protocol is described in `cli/internal/proto/broadcast.go` |
-| `Tests/main.swift` | Runs the encoder and the connection on a Mac with a moving test picture |
+| `Shared/MediaReceiver.swift` | Takes a photo or video in pieces into a temporary file and checks it; the messages are in `cli/internal/proto/media.go` |
+| `Shared/PhotoLibrary.swift` | Moves the file into Photos, from the extension or, if iOS does not let it, from the app |
+| `Tests/` | Tests, and a sender for a Mac: the encoder and the connection with a moving test picture |
 
 Apple marks ReplayKit's broadcasts as deprecated from iOS 27 on, in favour of ScreenCaptureKit. `Shared/` knows nothing
 about ReplayKit, so a move only changes `Broadcast/`.
 
-To test without a phone, start a panel and pass the sender a pairing link:
+To test without a phone, build the sender. Alone it runs the tests; with a pairing link from a panel it sends its picture
+for that many seconds and puts photos and videos from the panel into a temporary folder. `front` at the end adds the app
+in front, and the broadcast then says that it cannot save:
 
 ```sh
-swiftc -swift-version 5 -O Shared/*.swift Tests/main.swift -o /tmp/sender
+swiftc -swift-version 5 -O Shared/*.swift Tests/*.swift -o /tmp/sender
+/tmp/sender
 /tmp/sender 'phonepanel://pair?…' 12
+/tmp/sender 'phonepanel://pair?…' 60 front
 ```

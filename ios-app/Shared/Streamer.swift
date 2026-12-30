@@ -39,11 +39,19 @@ final class Streamer {
 
     var onState: ((PanelLink.State) -> Void)?
 
-    init(pairing: Pairing, model: String, system: String, quality: Quality = Quality()) {
+    /// media: takes photos and videos over the same connection.
+    init(pairing: Pairing, model: String, system: String, quality: Quality = Quality(), media: MediaReceiver? = nil) {
         self.quality = quality
         bitrate = quality.bitrate
-        let status = try! JSONSerialization.data(withJSONObject: ["model": model, "system": system, "front": true])  // the app of this version tells when it is in front
-        link = PanelLink(pairing: pairing, status: status, queue: queue)
+        link = PanelLink(pairing: pairing, status: {
+            var s: [String: Any] = ["model": model, "system": system, "front": true]  // the app of this version tells when it is in front
+            if let media {
+                s["media"] = 1
+                s["photos"] = media.access.rawValue
+            }
+            return try! JSONSerialization.data(withJSONObject: s)
+        }, queue: queue)
+        link.onMedia = { media?.take($0, $1, answer: $2) }
         link.onState = { [weak self] s in
             self?.up = s == .up
             self?.onTheWay = []

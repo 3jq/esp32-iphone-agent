@@ -8,10 +8,12 @@ struct ContentView: View {
     @StateObject private var reach = Reach()
     @StateObject private var front = Front()
     @Environment(\.scenePhase) private var phase
+    @Environment(\.openURL) private var openURL
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(spacing: 24) {
+            photos
             Spacer()
             Image(systemName: desk.report?.connected == true ? "checkmark.circle.fill" : "rectangle.on.rectangle")
                 .font(.system(size: 56))
@@ -71,6 +73,27 @@ struct ContentView: View {
             desk.pairing = p
             scanned = nil
             reach.check(p)
+        }
+    }
+
+    /// At the very top, and gone while the whole screen is Start: the panel presses blindly, from the middle down.
+    @ViewBuilder private var photos: some View {
+        if desk.pairing != nil, !front.wide {
+            Group {
+                if let name = desk.report?.saving ?? front.saving {
+                    Text(verbatim: "Saving \(name)").foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                } else if front.photos == .ask {
+                    Button("Allow saving to Photos") { front.askForPhotos() }
+                } else if front.photos == .denied {
+                    VStack(spacing: 4) {
+                        Text("To get photos and videos from the panel, allow Photos for Phone Panel.").foregroundStyle(.secondary)
+                        Button("Open Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+                    }
+                }
+            }
+            .font(.subheadline)
+            .multilineTextAlignment(.center)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)  // it stays in the upper half
         }
     }
 

@@ -1,10 +1,12 @@
 // Plays a moving test picture into the real encoder and connection, at an iPhone 11's size and 60 a second:
-//     sender '<phonepanel://pair?…>' [seconds]
-// The picture moves for the first two thirds and then stands still.
+//     sender '<phonepanel://pair?…>' [seconds] [front]
+// The picture moves for the first two thirds and then stands still. Photos and videos from the panel go into a folder;
+// with "front" the broadcast says that it cannot save them, and the app in front, which is here too, takes them.
 import CoreMedia
 import CoreVideo
 import Foundation
 
+setvbuf(stdout, nil, _IOLBF, 0)  // each line at once, into a file too
 let key = String(repeating: "A", count: 43)
 let good = Pairing(" phonepanel://pair?v=1&id=246f28aa6ad5&k=\(key)&h=mac.local,192.168.1.2&p=7410&n=My+phone%201\n")
 precondition(good?.hosts == ["mac.local", "192.168.1.2"] && good?.port == 7410 && good?.key.count == 32 && good?.board == Data([0x24, 0x6f, 0x28, 0xaa, 0x6a, 0xd5]))
@@ -68,9 +70,10 @@ do {
     Handover.pairing = nil
     print("handover: ok")
 }
+testMedia()
 
 guard CommandLine.arguments.count > 1, let pairing = Pairing(CommandLine.arguments[1]) else {
-    print("usage: sender '<pairing link>' [seconds]")
+    print("usage: sender '<pairing link>' [seconds] [front]")
     exit(2)
 }
 let seconds = CommandLine.arguments.count > 2 ? Double(CommandLine.arguments[2]) ?? 12 : 12
@@ -111,7 +114,31 @@ func picture(_ scroll: Int) -> CVPixelBuffer {
     return b1
 }
 
-let streamer = Streamer(pairing: pairing, model: "iPhone12,1", system: "test")
+let inFront = CommandLine.arguments.dropFirst(3).first == "front"
+let photos = FileManager.default.temporaryDirectory.appendingPathComponent("sender-photos-\(getpid())")
+func receiver(_ who: String, cannot: MediaFailure? = nil) -> MediaReceiver {
+    let album = Album(photos.appendingPathComponent(who))
+    album.cannot = cannot
+    album.onSaved = { print("\(who) saved \($0.name): \($1.path)") }
+    return MediaReceiver(library: album, folder: photos.appendingPathComponent("\(who)-inbox"))
+}
+let front = !inFront ? nil : {
+    let media = receiver("front"), queue = DispatchQueue(label: "front")
+    let link = PanelLink(pairing: pairing, status: {
+        Data(#"{"model":"iPhone12,1","system":"test","w":414,"h":896,"media":1,"photos":"ok"}"#.utf8)
+    }, queue: queue, front: true)
+    link.onMedia = { media.take($0, $1, answer: $2) }
+    link.onState = { print("front:", $0) }
+    link.start()
+    let beat = DispatchSource.makeTimerSource(queue: queue)
+    beat.schedule(deadline: .now(), repeating: 1)
+    beat.setEventHandler { link.send("f", Data(#"{"live":true,"wide":false,"photos":"ok"}"#.utf8)) }
+    beat.resume()
+    return beat
+}()
+let streamer = Streamer(
+    pairing: pairing, model: "iPhone12,1", system: "test",
+    media: receiver("broadcast", cannot: inFront ? .init(code: .photos, why: "Not from the broadcast.") : nil))
 streamer.onState = { print("link:", $0) }
 streamer.start()
 let begin = DispatchTime.now(), frames = Int(seconds * 40)

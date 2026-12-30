@@ -13,7 +13,7 @@ final class PanelLink {
     }
 
     private let pairing: Pairing
-    private let status: Data
+    private let status: () -> Data
     private let queue: DispatchQueue
     private let front: Bool
     private var connection: NWConnection?
@@ -36,9 +36,11 @@ final class PanelLink {
     var onArrived: ((UInt32) -> Void)?
     /// The panel is about to press Start, or has done so (Front).
     var onWide: ((Bool) -> Void)?
+    /// About a photo or video (MediaReceiver): m, d or x. The answer goes out as long as this connection lasts.
+    var onMedia: ((Character, Data, @escaping MediaReceiver.Answer) -> Void)?
 
-    /// front: the app itself while it is on the screen, not its broadcast.
-    init(pairing: Pairing, status: Data, queue: DispatchQueue, front: Bool = false) {
+    /// status: JSON, asked for with each connection. front: the app itself while it is on the screen, not its broadcast.
+    init(pairing: Pairing, status: @escaping () -> Data, queue: DispatchQueue, front: Bool = false) {
         self.front = front
         self.pairing = pairing
         self.status = status
@@ -128,7 +130,7 @@ final class PanelLink {
             self.sendKey = SymmetricKey(data: okm.prefix(16))
             self.receiveKey = SymmetricKey(data: okm.suffix(16))
             self.heard = .now()
-            self.send("s", self.status)
+            self.send("s", self.status())
             self.listen(c)
             self.watch(c)
             self.refusals = 0
@@ -167,12 +169,12 @@ final class PanelLink {
         })
     }
 
-    private func read(_ c: NWConnection, _ then: @escaping (Data) -> Void) {
+    private func read(_ c: NWConnection, most: Int = 4096, _ then: @escaping (Data) -> Void) {
         c.receive(minimumIncompleteLength: 4, maximumLength: 4) { [weak self] d, _, _, e in
             guard let self, c === self.connection else { return }
             guard let d, d.count == 4 else { return self.lost(c, e?.localizedDescription ?? "the panel closed the connection") }
             let n = Int(d.le32(0))
-            guard n > 0, n <= 4096 else { return self.lost(c, "bad answer from the panel") }
+            guard n > 0, n <= most else { return self.lost(c, "bad answer from the panel") }
             c.receive(minimumIncompleteLength: n, maximumLength: n) { [weak self] d, _, _, e in
                 guard let self, c === self.connection else { return }
                 guard let d, d.count == n else { return self.lost(c, e?.localizedDescription ?? "the panel closed the connection") }
@@ -182,7 +184,7 @@ final class PanelLink {
     }
 
     private func listen(_ c: NWConnection) {
-        read(c) { [weak self] f in
+        read(c, most: 64 << 10) { [weak self] f in  // a piece of a file has 32 KB
             guard let self, let k = self.receiveKey else { return }
             let head = Data(f.prefix(5))
             guard f.count >= 22, f[0] == 0x10, head.le32(1) == self.received + 1,
@@ -192,10 +194,17 @@ final class PanelLink {
             else { return self.lost(c, "a message from the panel did not authenticate") }
             self.received += 1
             self.heard = .now()
-            switch Character(UnicodeScalar(kind)) {
+            let what = Character(UnicodeScalar(kind))
+            switch what {
             case "k": self.onKeyframe?()
             case "a": if plain.count == 5 { self.onArrived?(plain.le32(1)) }
             case "g": self.onWide?(plain.count == 2 && plain.last == 1)
+            case "m", "d", "x":
+                self.onMedia?(what, Data(plain.dropFirst())) { [weak self, weak c] answer in
+                    self?.queue.async {
+                        if let self, let c, c === self.connection { self.send("m", answer) }
+                    }
+                }
             case "e": return self.lost(c, String(decoding: plain.dropFirst(), as: UTF8.self))
             default: break  // a ping
             }

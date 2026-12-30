@@ -9,6 +9,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
     private var beat: DispatchSourceTimer?
     private var pairing: Pairing?
     private var report = Handover.Report(connected: false, text: "Connecting")
+    private let media = MediaReceiver(library: PhotoLibrary(inExtension: true))
     private var over = false
 
     private let lock = NSLock()
@@ -32,6 +33,13 @@ final class SampleHandler: RPBroadcastSampleHandler {
                 Handover.pairing = p
                 self.send(with: p)
             }
+            media.onChange = { [weak self] name in
+                self?.queue.async {
+                    guard let self, !self.over else { return }
+                    self.report.saving = name
+                    self.visitor.tell(self.report)
+                }
+            }
             visitor.start()
             let t = DispatchSource.makeTimerSource(queue: queue)
             t.schedule(deadline: .now() + 0.5, repeating: 2)
@@ -47,7 +55,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
     private func send(with p: Pairing) {
         streamer?.stop("paired again")
         pairing = p
-        let s = Streamer(pairing: p, model: Self.model, system: UIDevice.current.systemVersion)
+        let s = Streamer(pairing: p, model: Self.model, system: UIDevice.current.systemVersion, media: media)
         s.onState = { [weak self, weak s] state in
             self?.queue.async {
                 guard let self, let s, s === self.streamer else { return }
@@ -75,7 +83,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
     }
 
     private func say(_ text: String, connected: Bool = false) {
-        report = .init(connected: connected, text: text)
+        report = .init(connected: connected, text: text, saving: connected ? report.saving : nil)
         visitor.tell(report)
     }
 
@@ -85,6 +93,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         visitor.stop()
         streamer?.stop(why)
         streamer = nil
+        media.stop()
     }
 
     /// Ends the broadcast; iOS shows the reason.
